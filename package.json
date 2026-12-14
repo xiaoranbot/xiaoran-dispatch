@@ -1,0 +1,10 @@
+{
+  "name": "xiaoran-dispatch",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Xiaoran Dispatch - one goal, a role-based plan with evidence gates (Merry Shipmas: Fetch.ai + Shelled AI)",
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');for(const f of ['index.html','dispatch.py','agent.py']){if(!fs.existsSync(f)){console.error('missing '+f);process.exit(1)}}console.log('xiaoran-dispatch build ok: static demo + agent core present')\"",
+    "start": "node -e \"require('http').createServer((q,s)=>{s.setHeader('content-type','text/html');s.end(require('fs').readFileSync('index.html'))}).listen(process.env.PORT||3000)\""
+  }
+}

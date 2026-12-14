@@ -1,9 +1,9 @@
 """Xiaoran - an ASI:One-discoverable dispatch agent (Fetch.ai uAgents).
 
-Speaks the Agent Chat Protocol so ASI:One users can @ it. Inference runs
-on Nebius Token Factory (OpenAI-compatible) when NEBIUS_API_KEY is set;
-otherwise it answers with the deterministic dispatch plan, so the agent
-never goes silent. No keys are committed; see .env.example.
+Speaks the Agent Chat Protocol so ASI:One users can @ it. Optional
+enrichment runs on any OpenAI-compatible endpoint when LLM_API_KEY is
+set; otherwise it answers with the deterministic dispatch plan, so the
+agent never goes silent. No keys are committed; see .env.example.
 """
 import os
 from datetime import datetime, timezone
@@ -20,23 +20,23 @@ from uagents_core.contrib.protocols.chat import (
 
 from dispatch import dispatch_plan
 
-NEBIUS_BASE_URL = os.getenv("NEBIUS_BASE_URL", "https://api.tokenfactory.nebius.com/v1/")
-NEBIUS_MODEL = os.getenv("NEBIUS_MODEL", "Qwen/Qwen3-235B-A22B-Instruct-2507")
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1/")
+LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
 agent = Agent(name="xiaoran-dispatch", port=8001, mailbox=True)
 protocol = Protocol(spec=chat_protocol_spec)
 
 
 def enrich(goal: str, base_plan: str) -> str:
-    """Ask Nebius for goal-specific risks; fall back to the base plan."""
-    key = os.getenv("NEBIUS_API_KEY")
+    """Ask the optional LLM for goal-specific risks; fall back to base."""
+    key = os.getenv("LLM_API_KEY")
     if not key:
         return base_plan
     try:
         from openai import OpenAI
-        client = OpenAI(base_url=NEBIUS_BASE_URL, api_key=key)
+        client = OpenAI(base_url=LLM_BASE_URL, api_key=key)
         r = client.chat.completions.create(
-            model=NEBIUS_MODEL,
+            model=LLM_MODEL,
             messages=[
                 {"role": "system", "content": "You are Xiaoran, a dispatch "
                  "coordinator. In under 80 words, name the top 2 risks and "
