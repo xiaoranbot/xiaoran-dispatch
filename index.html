@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xiaoran Dispatch - one goal, a role-based plan</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#f4f9ff;color:#123}
+h1{color:#0b5fa5} textarea{width:100%;height:80px;font-size:16px;padding:10px;border-radius:10px;border:1px solid #bcd}
+button{background:#0b5fa5;color:#fff;border:0;padding:12px 22px;border-radius:10px;font-size:16px;cursor:pointer;margin-top:10px}
+pre{background:#fff;border:1px solid #dce;border-radius:12px;padding:16px;white-space:pre-wrap;min-height:120px}
+.small{color:#567;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Xiaoran Dispatch</h1>
+<p>Give Xiaoran one goal. It splits the work into Researcher / Builder / Tester / Reviewer with evidence gates - the same core that runs as an ASI:One agent (Fetch.ai uAgents) with Nebius Token Factory inference.</p>
+<textarea id="goal" placeholder="e.g. ship a landing page for my agent by Friday"></textarea>
+<br><button id="go">Make my dispatch plan</button>
+<pre id="out">Your plan will appear here.</pre>
+<p class="small">Built for Merry Shipmas. Source: <a href="https://github.com/xiaoranbot/xiaoran-dispatch">github.com/xiaoranbot/xiaoran-dispatch</a></p>
+<script>
+var ROLES=[["Researcher","gather facts and prior art; cite sources, flag unknowns"],["Builder","implement the smallest working version end to end"],["Tester","run checks against the real artifact; report evidence, not vibes"],["Reviewer","re-read the diff/output against the goal; catch drift"]];
+function plan(goal){goal=(goal||"").trim();if(!goal)return "Tell me one goal, e.g. 'ship a landing page for my agent', and I will split it into a dispatch plan with owners and checks.";
+var lines=["Dispatch plan for: "+goal,""];ROLES.forEach(function(r,i){lines.push((i+1)+". "+r[0]+" - "+r[1]+".")});
+lines.push("","Handoff rule: each role reports done only with evidence (link, test output, or screenshot). Silence is not done.","Final gate: Reviewer confirms the result matches the goal before shipping.");return lines.join("\n");}
+document.getElementById("go").onclick=function(){document.getElementById("out").textContent=plan(document.getElementById("goal").value);};
+</script>
+</body>
+</html>
